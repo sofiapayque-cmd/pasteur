@@ -172,7 +172,7 @@
   font-weight: 800;
   font-size: 23px;
   line-height: 1.1;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   color: var(--nucleo);
 }
 .panel__acceso-bajada {

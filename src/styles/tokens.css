@@ -3,6 +3,35 @@
   Son los mismos valores del design system: si cambia un color acá,
   cambia en toda la web.
 */
+/*
+  Fuente de los titulares: Tilt Warp (Google Fonts, licencia OFL en public/fuentes).
+  Va incluida en la web, como las demás: sirve en las Ceibal sin conexión.
+  Tiene un solo peso. La declaramos para todos los pesos (100 a 900) así el
+  navegador usa siempre el dibujo original y no la "engorda" de mentira cuando
+  un titular pide negrita (700 u 800). La jerarquía se arma con el tamaño.
+  size-adjust 93 %: es más ancha que Bricolage Grotesque, la de antes. Como
+  dice el manual, los titulares van al 93 % del tamaño que tenían, con la
+  misma interlínea, y entran en los mismos lugares.
+*/
+@font-face {
+  font-family: 'Tilt Warp';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 93%;
+  src: url('/fuentes/tilt-warp-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Tilt Warp';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 93%;
+  src: url('/fuentes/tilt-warp-latin-ext-400-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 :root {
   /* Base */
   --agar: #FBF9F1;          /* fondo predominante */
@@ -29,7 +58,7 @@
   --rosa-fondo: #FBEAF0;
 
   /* Tipografía */
-  --font-display: 'Bricolage Grotesque Variable', 'Lexend', system-ui, sans-serif; /* titulares gordos con carácter (v1.2) */
+  --font-display: 'Tilt Warp', 'Lexend', system-ui, sans-serif; /* titulares (desde el 28/11; antes Bricolage Grotesque) */
   --font-sans: 'Lexend Variable', 'Lexend', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
   --font-cuaderno: 'The Girl Next Door', 'Segoe Print', 'Comic Neue', cursive; /* notas del cuaderno de laboratorio */

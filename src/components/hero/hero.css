@@ -157,7 +157,7 @@
   font-weight: 800;
   font-size: calc(99 * var(--u));
   line-height: 1;
-  letter-spacing: -0.025em;
+  letter-spacing: 0;
 }
 /* sin subrayado (pedido de Sofia, 11/11); con el teclado se ve el recuadro de foco de toda la web */
 .hero-titulo__entrar {
@@ -167,7 +167,7 @@
   font-weight: 400;
   font-size: calc(42 * var(--u));
   line-height: 1.1;
-  letter-spacing: -0.005em;
+  letter-spacing: 0;
   color: inherit;
   text-decoration: none;
   border-radius: 6px;

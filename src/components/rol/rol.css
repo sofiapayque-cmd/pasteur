@@ -76,7 +76,7 @@
   font-weight: 800;
   font-size: calc(var(--titulo-t) * var(--u));
   line-height: 1.05;
-  letter-spacing: -0.025em;
+  letter-spacing: 0;
   color: var(--tinta);
 }
 
@@ -136,7 +136,7 @@
   font-weight: 700;
   font-size: max(22px, calc(50 * var(--u)));
   line-height: 1.05;
-  letter-spacing: -0.015em;
+  letter-spacing: 0;
 }
 .rol-placa__texto {
   max-width: 64%;
