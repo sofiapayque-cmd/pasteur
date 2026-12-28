@@ -4,23 +4,16 @@ import Aviso from '../../../components/Aviso';
 import Micrografia from '../../../components/Micrografia';
 import { ambientePorId } from '../datos';
 import { temperaturaPorId, resultadoPlaca, simplificarTrazo, trazoZigzag, esZigzag } from '../laboratorio';
-import { Cabeza, AvisoCapa, Pasos, sumarError, useTiempos, ChipAmbiente, sinMovimiento } from '../piezas/comunes';
+import { Cabeza, AvisoCapa, sumarError, useTiempos, ChipAmbiente, sinMovimiento } from '../piezas/comunes';
 import Arrastrable from '../piezas/Arrastrable';
 import Placa, { PlacaVidrio } from '../piezas/Placa';
 import { Asa, Mechero, Tubo } from '../piezas/Instrumentos';
 import Reloj from '../piezas/Reloj';
+import Ventana from '../../../components/Ventana';
 import Protocolo from '../piezas/Protocolo';
 import IncubadoraReal, { REFERENCIAS, zonaDe } from '../piezas/IncubadoraReal';
 import { colorMuestra } from './Muestra';
 
-const PASOS = [
-  { id: 'esterilizar', nombre: 'Esterilizar' },
-  { id: 'sembrar', nombre: 'Sembrar' },
-  { id: 'tapar', nombre: 'Tapar' },
-  { id: 'incubadora', nombre: 'Incubar' },
-  { id: 'tiempo', nombre: 'Esperar' },
-  { id: 'resultado', nombre: 'Mirar' },
-];
 const META = 1000; // largo de trazo que alcanza para sembrar
 
 export function Termometro({ nivel = 0.5, color = '#EF6F5E', alto = 90 }) {
@@ -53,6 +46,7 @@ export default function Cultivo({ progreso }) {
   const temp = zonaDe(grados); // frio | templado | tibio
   const [momento, setMomento] = useState(0);
   const [error, setError] = useState(null);
+  const [protocolo, setProtocolo] = useState(false); // la hoja con todos los pasos, abierta
   const [pista, setPista] = useState(null);
   const [filas, setFilas] = useState(0);
   const [saliendo, setSaliendo] = useState(false); // la mesa se despeja y la placa pasa al centro
@@ -240,19 +234,20 @@ export default function Cultivo({ progreso }) {
   const res = resultadoPlaca(placa);
 
   // ---- textos ----
-  let titulo = 'Primero, esterilizá el asa';
-  let instruccion = 'Seguí los pasos del protocolo, en orden. Paso 1: arrastrá el asa hasta la llama (o tocá el mechero).';
-  let moli = 'El asa de siembra parece limpia… pero tiene microbios del aire. La llama los elimina.';
+  // Una sola consigna: el título dice qué hacer, la bajada cómo, y Moli cuenta por qué.
+  let titulo = 'Pasá el asa por la llama';
+  let instruccion = 'Arrastrá el asa hasta el mechero, o tocá el mechero.';
+  let moli = 'El asa parece limpia, pero tiene microbios del aire. La llama los elimina.';
   let animo = 'piensa';
   if (paso === 'esterilizar' && caliente) {
     titulo = 'Esperá que se enfríe';
-    instruccion = 'Paso 2: el asa está al rojo vivo. En un ratito se enfría sola.';
-    moli = '¡Al rojo vivo! Esperá un poquito que se enfríe.';
+    instruccion = 'En un ratito se enfría sola.';
+    moli = '¡Al rojo vivo! Si está caliente, mata a los microbios de tu muestra.';
     animo = 'eureka';
   } else if (paso === 'esterilizar' && esteril) {
-    titulo = 'Ahora, cargá la muestra';
-    instruccion = 'Paso 3: llevá el asa hasta tu tubo (o tocá el tubo) para tomar un poquito de muestra.';
-    moli = '¡Asa esterilizada! Ahora sí, tocá tu muestra.';
+    titulo = 'Tocá tu muestra con el asa';
+    instruccion = 'Arrastrá el asa hasta el tubo, o tocá el tubo.';
+    moli = 'En la punta del asa quedan unos poquitos microbios.';
     animo = 'feliz';
   }
   if (paso === 'esterilizar' && cargada) {
@@ -260,20 +255,20 @@ export default function Cultivo({ progreso }) {
     animo = 'alegria';
   }
   if (paso === 'sembrar') {
-    titulo = 'Sembrá en la placa';
-    instruccion = 'Paso 4: pasá el asa en zigzag sobre el agar (dibujá con el dedo o el mouse).';
-    moli = largo >= META ? '¡Bien sembrado!' : 'El agar es comida para microbios. Pasá el asa suave, en zigzag.';
+    titulo = 'Dibujá un zigzag en la placa';
+    instruccion = 'Repasá la línea punteada con el dedo o el mouse.';
+    moli = largo >= META ? '¡Bien sembrado!' : 'El agar es comida para microbios: crecen justo por donde pasa el asa.';
     animo = largo >= META ? 'alegria' : 'escucha';
   }
   if (paso === 'tapar') {
-    titulo = 'Tapá la placa';
-    instruccion = tapada ? 'Paso 6: ya está tapada, llevala a la incubadora.' : 'Paso 5: antes de llevarla a la incubadora, ponele la tapa.';
-    moli = tapada ? '¡Tapada! Ya puede ir a la incubadora.' : 'Una placa destapada se seca y le cae de todo…';
+    titulo = tapada ? 'Llevala a la incubadora' : 'Tapá la placa';
+    instruccion = tapada ? 'Ahí vas a elegir la temperatura.' : 'Siempre se tapa antes de incubar.';
+    moli = tapada ? '¡Tapada! Ya puede ir a la incubadora.' : 'Una placa destapada se seca y le caen microbios del aire.';
     animo = tapada ? 'feliz' : 'piensa';
   }
   if (paso === 'incubadora') {
     titulo = 'Elegí la temperatura';
-    instruccion = 'Paso 6: la incubadora mantiene la placa siempre a la misma temperatura. Elegí cuántos grados.';
+    instruccion = 'La incubadora mantiene la placa siempre a esos grados.';
     moli = `Tu muestra es de ${amb.nombre.toLowerCase()}. ¿Qué temperatura les gustará a esos microbios?`;
     animo = 'piensa';
   }
@@ -299,35 +294,40 @@ export default function Cultivo({ progreso }) {
     animo = 'duda';
   }
 
-  const pasoVisible = paso;
-
-  // En qué renglón del protocolo va el niño
+  // En qué paso del protocolo va el niño (son 6: el último es incubar)
   let renglon = 0;
   if (paso === 'esterilizar') renglon = cargada ? 3 : caliente ? 1 : esteril ? 2 : 0;
   if (paso === 'sembrar') renglon = 3;
   if (paso === 'tapar') renglon = tapada ? 5 : 4;
+  if (paso === 'incubadora') renglon = 5;
   const sigue = (donde) => (paso === 'esterilizar' && ['mechero', 'asa', 'tubo'][renglon] === donde ? 'a1-banco__siguiente' : '');
 
   return (
     <section className="a1-cultivo">
       {paso !== 'resultado' && (
-        <Cabeza etiqueta={`Cultivo · ${amb.nombre}`} titulo={titulo} extra={<Pasos lista={PASOS} actual={pasoVisible} />}>
+        <Cabeza
+          etiqueta={paso === 'tiempo' ? `Cultivo · ${amb.nombre}` : `Cultivo · ${amb.nombre} · paso ${renglon + 1} de 6`}
+          titulo={titulo}
+          extra={
+            paso !== 'tiempo' && (
+              <button type="button" className="btn btn--claro a1-btn-chico" onClick={() => setProtocolo(true)}>
+                Ver todos los pasos
+              </button>
+            )
+          }
+        >
           {instruccion}
         </Cabeza>
       )}
 
       {paso === 'esterilizar' && (
-        <div className="a1-cultivo__fila">
-        <Protocolo actual={renglon} />
         <div className={`a1-banco ${saliendo ? 'a1-banco--saliendo' : ''}`}>
           <button type="button" className={`a1-banco__mechero ${caliente ? 'a1-banco__mechero--usado' : ''} ${elegida ? 'a1-destino--espera' : ''} ${sigue('mechero')}`} data-destino="llama" onClick={llama} aria-label="Mechero: pasar el asa por la llama">
-            <span className="a1-banco__num" aria-hidden="true">1</span>
             <Mechero alto={210} />
             <span className="etiqueta etiqueta--oscura">Mechero</span>
           </button>
 
           <div className={`a1-banco__asa ${sigue('asa')}`}>
-            <span className="a1-banco__num" aria-hidden="true">2</span>
             <Arrastrable
               className={caliente ? 'a1-asa--caliente' : ''}
               etiqueta="Asa de siembra"
@@ -346,7 +346,6 @@ export default function Cultivo({ progreso }) {
           </div>
 
           <button type="button" className={`a1-banco__tubo ${elegida ? 'a1-destino--espera' : ''} ${sigue('tubo')}`} data-destino="tubo" onClick={cargar} aria-label="Tubo con tu muestra: tocarlo con el asa">
-            <span className="a1-banco__num" aria-hidden="true">3</span>
             <Tubo alto={184} color={color} tapa={amb.color} codigo={amb.codigo} abierto />
             <span className="etiqueta etiqueta--oscura">Tu muestra</span>
           </button>
@@ -354,15 +353,11 @@ export default function Cultivo({ progreso }) {
           <div className="a1-banco__placa">
             <PlacaVidrio tamano={176} etiqueta="Placa de Petri con agar, sin sembrar" />
             <span className="etiqueta etiqueta--oscura">Placa con agar</span>
-            <span className="a1-banco__num" aria-hidden="true">4</span>
           </div>
-        </div>
         </div>
       )}
 
       {(paso === 'sembrar' || paso === 'tapar') && (
-        <div className="a1-cultivo__fila">
-        <Protocolo actual={renglon} />
         <div className="a1-siembra">
           <div className="a1-siembra__placa">
             <PlacaVidrio
@@ -404,7 +399,7 @@ export default function Cultivo({ progreso }) {
                   <span style={{ transform: `scaleX(${Math.min(1, largo / META)})` }} />
                 </div>
                 <p className="texto-suave" id="a1-ayuda-siembra">
-                  {largo >= META ? '¡Listo!' : largo > 0 ? 'Seguí pasando el asa por el agar.' : 'Apoyá el asa en la placa y repasá el zigzag punteado.'}
+                  {largo >= META ? '¡Listo!' : largo > 0 ? 'Seguí hasta llenar la barra.' : ''}
                   <span className="solo-lector"> Con teclado: apretá Enter sobre la placa para pasar el asa.</span>
                 </p>
               </>
@@ -419,7 +414,6 @@ export default function Cultivo({ progreso }) {
               </>
             )}
           </div>
-        </div>
         </div>
       )}
 
@@ -539,7 +533,16 @@ export default function Cultivo({ progreso }) {
         </AvisoCapa>
       )}
 
-      {!error && (pista || !['esterilizar', 'sembrar', 'tapar'].includes(paso)) && <GloboMoli texto={moli} animo={animo} />}
+      {protocolo && (
+        <Ventana className="a1-ventana-protocolo" aria-label="Todos los pasos para sembrar una placa" onCerrar={() => setProtocolo(false)} cerrarAfuera>
+          <Protocolo actual={renglon} />
+          <button type="button" className="btn btn--primario" onClick={() => setProtocolo(false)}>
+            Seguir sembrando
+          </button>
+        </Ventana>
+      )}
+
+      {!error && <GloboMoli texto={moli} animo={animo} />}
     </section>
   );
 }

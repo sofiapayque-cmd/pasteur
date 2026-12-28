@@ -154,7 +154,7 @@ export default function Comparar({ progreso }) {
         <Tarjeta p={b} letra="b" mas={mas} />
 
         <div className="a1-preguntas">
-          <fieldset className="a1-pregunta">
+          {!acerto && <fieldset className="a1-pregunta">
             <legend>¿En cuál crecieron más colonias?</legend>
             <div className="a1-opciones">
               {[
@@ -162,13 +162,14 @@ export default function Comparar({ progreso }) {
                 ['b', 'Placa B'],
                 ['parecidas', 'Parecidas'],
               ].map(([id, nombre]) => (
-                <button key={id} className={`a1-opcion ${mas === id ? (acerto ? 'a1-opcion--bien' : 'a1-opcion--mal') : ''}`} aria-pressed={mas === id} onClick={() => setMas(id)}>
+                <button key={id} className={`a1-opcion ${mas === id ? 'a1-opcion--mal' : ''}`} aria-pressed={mas === id} onClick={() => setMas(id)}>
                   {nombre}
                 </button>
               ))}
             </div>
-          </fieldset>
+          </fieldset>}
 
+          {/* De a una pregunta: cuando acierta, la segunda reemplaza a la primera */}
           {acerto && (
             <fieldset className="a1-pregunta anim-crecer">
               <legend>¿Qué más ves? Marcá todo lo que notes</legend>

@@ -77,3 +77,38 @@
 .tablero__resumen li i {
   transform: translateY(3px);
 }
+
+/* ---------- Pantallas chicas (Ceibal de 1024×600): todo a la vista ----------
+   La cabecera, los puntos de avance y los márgenes ocupan menos, y Moli pasa a
+   la cabecera, así que ya no hace falta dejarle lugar abajo. */
+.actividad__moli {
+  display: none;
+}
+@media (max-width: 1100px), (max-height: 740px) {
+  .actividad__moli {
+    display: block;
+    flex: 1;
+    min-width: 0;
+  }
+  .actividad__cabecera {
+    flex-wrap: nowrap;
+    padding-top: 8px;
+    min-height: 68px;
+  }
+  .actividad__cabecera .cabecera__izq {
+    flex: none;
+  }
+  .actividad__cabecera .cabecera__izq > .etiqueta {
+    display: none; /* el nombre de la actividad cede su lugar a Moli */
+  }
+  .actividad__cabecera .cabecera__der {
+    flex: none;
+    font-size: 15px;
+  }
+  .actividad .actividad__progreso {
+    margin-top: 10px;
+  }
+  .actividad__contenido {
+    padding: 20px var(--space-5) 24px;
+  }
+}

@@ -10,7 +10,7 @@ Cada actividad vive en `src/actividades/aN/`. Solo escribís dentro de tu carpet
 
 Tu carpeta debe exportar:
 
-- `index.jsx` → `export default function ActividadAN({ progreso })`: la experiencia completa del niño. Se dibuja dentro de `MarcoActividad`, que ya pone el fondo de color, organismos flotando, la cabecera, la barra de etapas y la pantalla de pausa. Vos dibujás el contenido. Ancho disponible: toda la pantalla menos márgenes; el contenedor ya tiene padding `24px 40px 160px` (el abajo deja lugar a Moli).
+- `index.jsx` → `export default function ActividadAN({ progreso })`: la experiencia completa del niño. Se dibuja dentro de `MarcoActividad`, que ya pone el fondo de color, organismos flotando, la cabecera, la barra de etapas y la pantalla de pausa. Vos dibujás el contenido. Ancho disponible: toda la pantalla menos márgenes; el contenedor ya tiene padding `24px 40px 160px` (el abajo deja lugar a Moli). En pantallas chicas (hasta 1100 de ancho o 740 de alto, como la Ceibal) la cabecera y los márgenes se achican, y cada etapa tiene que entrar en 1024×600 sin bajar.
 - `etapas.js` con:
   - `ETAPAS`: `[{ id, nombre }]` en orden (la maestra ve una columna por etapa en el tablero en vivo). Entre 5 y 8 etapas. La última es la de cierre.
   - `PREGUNTAS`: 3 preguntas para la puesta en común.
@@ -39,7 +39,7 @@ Reglas: la etapa visible SIEMPRE sale de `progreso.etapa` (la maestra la ve). Lo
 ## Piezas compartidas que podés usar
 
 - `import Moli from '../../components/Moli'` → `<Moli animo="feliz|escucha|piensa|eureka|duda|alegria" fase="liquido|hielo|vapor" estilo="3d|plano" patas tamano={160} />`. Moli es el guía: una molécula de agua.
-- `import GloboMoli from '../../components/GloboMoli'` → Moli fijo abajo a la derecha con un globo de texto (máx. 2 líneas): `<GloboMoli texto="…" animo="piensa" />`.
+- `import GloboMoli from '../../components/GloboMoli'` → Moli fijo abajo a la derecha con un globo de texto (máx. 2 líneas): `<GloboMoli texto="…" animo="piensa" />`. En pantallas chicas sube sola al hueco de la cabecera, para no tapar nada.
 - `import Aviso from '../../components/Aviso'` → cuando el niño acierta, se equivoca o necesita pista: `<Aviso tipo="error|acierto|pista|dato" titulo="…" accion="Probar otra vez" onAccion={…}>Explicación</Aviso>`.
 - `import Microvista from '../../components/Microvista'` → lente circular con organismos ilustrados: `<Microvista colores={['#93AEEB','#F4A6BD']} semilla={4} tamano={360} />`.
 - `import Cargando from '../../components/Cargando'`.

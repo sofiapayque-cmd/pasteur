@@ -1,8 +1,10 @@
 'use client';
 
+import { useState } from 'react';
 import { useDesde, useNavigate } from '@/lib/navegacion';
 import VolverMaestra from './VolverMaestra';
 import Moli from './Moli';
+import { LugarMoli } from './GloboMoli';
 import FondoVivo from './FondoVivo';
 import { ACTIVIDADES } from '@/lib/contenido';
 import { INFO_ACTIVIDADES } from '../actividades/info';
@@ -33,6 +35,7 @@ function EstadoGuardado({ estado }) {
 export default function MarcoActividad({ actividadId, progreso, children }) {
   const navegar = useNavigate();
   const desde = useDesde(); // ej. la maestra probando la actividad desde "Preparar la clase" (?desde=…)
+  const [lugarMoli, setLugarMoli] = useState(null); // el hueco de la cabecera donde habla Moli en pantallas chicas
   const act = ACTIVIDADES.find((a) => a.id === actividadId);
   const etapas = INFO_ACTIVIDADES[actividadId]?.ETAPAS || [];
   const i = Math.max(0, etapas.findIndex((e) => e.id === progreso.etapa));
@@ -52,6 +55,7 @@ export default function MarcoActividad({ actividadId, progreso, children }) {
           </span>
           {progreso.tarea && <EstadoGuardado estado={progreso.guardado} />}
         </div>
+        <div className="actividad__moli" ref={setLugarMoli} />
         <div className="cabecera__der">
           {equipoReal && <PreguntasDelPasteur actividadId={actividadId} />}
           {!progreso.enClase && !progreso.tarea && (
@@ -73,7 +77,9 @@ export default function MarcoActividad({ actividadId, progreso, children }) {
         </ol>
       )}
 
-      <div className="actividad__contenido">{children}</div>
+      <div className="actividad__contenido">
+        <LugarMoli.Provider value={lugarMoli}>{children}</LugarMoli.Provider>
+      </div>
 
       {progreso.pausada && (
         <Ventana className="pausa" aria-labelledby="pausa-titulo">
