@@ -59,7 +59,7 @@ export default function AulaDetalle({
     return (
       <main className="pantalla aulas">
         <FondoVivo semilla={9} />
-        <Cabecera miga={`Inicio › Maestras › Mis aulas › ${aula.nombre}`} derecha={<CuentaDocente nombre={cuenta} />} />
+        <Cabecera miga={aula.nombre} derecha={<CuentaDocente nombre={cuenta} />} />
         <div className="aulas__cuerpo">
           <Tarjetas aula={estado.aula} tarjetas={estado.tarjetas} mensaje={estado.mensaje} onListo={() => setGuardadas(estado)} />
         </div>
@@ -70,7 +70,7 @@ export default function AulaDetalle({
   return (
     <main className="pantalla aulas">
       <FondoVivo semilla={9} />
-      <Cabecera volverA="/maestra/aulas" miga={`Inicio › Maestras › Mis aulas › ${aula.nombre}`} derecha={<CuentaDocente nombre={cuenta} />} />
+      <Cabecera volverA="/maestra/aulas" miga="Mis aulas" derecha={<CuentaDocente nombre={cuenta} />} />
       <div className="aulas__cuerpo">
         <div className="aula__cabeza">
           <div>

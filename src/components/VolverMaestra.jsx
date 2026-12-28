@@ -9,8 +9,8 @@ import { useSala } from '../sala/sala';
   En el prototipo todo pasa en la misma computadora, así que la maestra
   necesita poder volver a su panel (o al tablero de la sala abierta).
   Con el sistema de aulas, cada chico usa su computadora: el botón NO aparece,
-  salvo cuando la maestra está probando una actividad desde su panel
-  (llega con ?desde=… y entonces se pasa `destino`).
+  y si la maestra prueba una actividad desde su panel vuelve con el botón de
+  la izquierda.
 */
 function rutaMaestra(sala) {
   if (sala?.actividad && sala.estado && sala.estado !== 'cerrada') {
@@ -21,13 +21,12 @@ function rutaMaestra(sala) {
   return '/maestra';
 }
 
-export default function VolverMaestra({ destino, className = '' }) {
+export default function VolverMaestra({ className = '' }) {
   const navegar = useNavigate();
   const sala = useSala();
-  const a = destino || rutaMaestra(sala);
-  if (aulasReales && !destino) return null;
+  if (aulasReales) return null;
   return (
-    <button type="button" className={`volver-maestra ${className}`} onClick={() => navegar(a)} title="Volver a la vista de la maestra">
+    <button type="button" className={`volver-maestra ${className}`} onClick={() => navegar(rutaMaestra(sala))} title="Volver a la vista de la maestra">
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
         <path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
       </svg>

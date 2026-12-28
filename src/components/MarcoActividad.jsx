@@ -51,19 +51,22 @@ export default function MarcoActividad({ actividadId, progreso, children }) {
             </button>
           )}
           <span className="etiqueta etiqueta--oscura">
-            {act?.numero} · {act?.nombre} · {progreso.enClase || progreso.tarea ? progreso.alumno?.apodo || 'tu tarea' : 'modo individual'}
+            {act?.nombre}
+            {(progreso.enClase || progreso.tarea) && ` · ${progreso.alumno?.apodo || 'tu tarea'}`}
           </span>
           {progreso.tarea && <EstadoGuardado estado={progreso.guardado} />}
         </div>
         <div className="actividad__moli" ref={setLugarMoli} />
         <div className="cabecera__der">
-          {equipoReal && <PreguntasDelPasteur actividadId={actividadId} />}
+          {/* Las preguntas aparecen al final, en la última etapa: durante la actividad, la barra queda libre */}
+          {equipoReal && etapas.length > 0 && i === etapas.length - 1 && <PreguntasDelPasteur actividadId={actividadId} />}
           {!progreso.enClase && !progreso.tarea && (
             <button className="enlace" onClick={progreso.reiniciar}>
               Empezar de nuevo
             </button>
           )}
-          {!progreso.tarea && <VolverMaestra destino={!progreso.enClase && desde ? desde : undefined} />}
+          {/* Si la maestra vino de su panel, ya tiene el botón de volver a la izquierda */}
+          {!progreso.tarea && (progreso.enClase || !desde) && <VolverMaestra />}
         </div>
       </header>
 

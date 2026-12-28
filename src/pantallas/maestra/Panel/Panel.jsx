@@ -17,7 +17,7 @@ export default function Panel({ cuenta = null, curiosidades = [], avisos = null 
   return (
     <main className="pantalla panel">
       <FondoVivo semilla={9} />
-      <Cabecera volverA="/rol" miga="Inicio › Maestras" derecha={cuenta ? <CuentaDocente nombre={cuenta} /> : undefined} />
+      <Cabecera volverA="/rol" derecha={cuenta ? <CuentaDocente nombre={cuenta} /> : undefined} />
       <div className="panel__cabeza">
         <div className="panel__intro">
           <span className="etiqueta">Recorrido docente</span>

@@ -5,8 +5,8 @@
   display: grid;
   grid-template-columns: minmax(240px, 1fr) minmax(320px, 1.2fr);
   gap: var(--space-6);
-  align-items: start;
-  padding: var(--space-5) var(--space-6) 120px;
+  align-items: center;
+  padding: var(--space-5) var(--space-6);
 }
 .ficha-act__presentacion {
   display: flex;
@@ -19,39 +19,59 @@
   line-height: 1.05;
 }
 .ficha-act__bajada {
-  font-size: 18px;
-  line-height: 1.45;
+  font-size: 22px;
+  line-height: 1.4;
   max-width: 460px;
 }
 .ficha-act__detalle {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  max-width: 620px;
+  align-items: flex-start;
+  gap: 20px;
+  max-width: 560px;
 }
 .ficha-act__detalle h2 {
-  font-size: 20px;
-  margin-top: 8px;
+  font-size: 26px;
 }
-.ficha-act__detalle ul,
-.ficha-act__etapas {
+.ficha-act__pasos {
+  list-style: none;
   margin: 0;
-  padding-left: 22px;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  line-height: 1.45;
+  gap: 16px;
 }
-.ficha-act__botones {
+.ficha-act__pasos li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.ficha-act__numero {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--tinta);
+  font-size: 22px;
+}
+.ficha-act__ayuda {
+  font-size: 16px;
+}
+.ficha-act__adultos {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 4px;
+  gap: 4px 28px;
 }
 @media (max-width: 900px) {
   .ficha-act__cuerpo {
     grid-template-columns: 1fr;
     gap: var(--space-4);
-    padding: var(--space-4) var(--space-3) 80px;
+    padding: var(--space-4) var(--space-3);
   }
 }

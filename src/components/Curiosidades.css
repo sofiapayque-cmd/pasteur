@@ -34,9 +34,6 @@
     font-size: clamp(32px, 4vw, 44px);
   }
 }
-.ficha-act__curiosidad {
-  margin-top: 20px;
-}
 /* Celular: la sala de espera con menos margen, para que el título y la curiosidad entren */
 @media (max-width: 640px) {
   .espera {

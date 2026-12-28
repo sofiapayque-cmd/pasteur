@@ -9,7 +9,7 @@ export default function MarcoAcceso({ etiqueta, titulo, bajada, children }: { et
   return (
     <main className="pantalla acceso">
       <FondoVivo semilla={9} />
-      <Cabecera volverA="/rol" miga="Inicio › Maestras" />
+      <Cabecera volverA="/rol" miga="Maestras" />
       <div className="acceso__cuerpo">
         <section className="acceso__tarjeta anim-crecer">
           <span className="etiqueta">{etiqueta}</span>
