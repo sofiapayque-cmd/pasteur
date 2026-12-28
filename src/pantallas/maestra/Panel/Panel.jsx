@@ -25,7 +25,7 @@ export default function Panel({ cuenta = null, curiosidades = [], avisos = null 
           <p>Cada niño la hace en su Ceibal y vos guiás los momentos desde tu computadora.</p>
         </div>
         <div className="panel__moli">
-          <p className="globo-moli__texto">¡Hola! Soy Moli. Elegí un laboratorio para tu clase.</p>
+          <p className="globo-moli__texto">¡Hola! Soy Umi. Elegí un laboratorio para tu clase.</p>
           <Moli estilo="plano" patas tamano={110} />
         </div>
       </div>

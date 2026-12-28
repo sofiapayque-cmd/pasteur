@@ -2,8 +2,9 @@
 import './Moli.css';
 
 /*
-  Moli: la molécula de agua que guía la plataforma.
-  Un oxígeno grande (el cuerpo, con la cara) y dos hidrógenos chicos que
+  Umi: el personaje que guía la plataforma (en el código se sigue llamando Moli).
+  Su forma es la de una molécula de agua:
+  un oxígeno grande (el cuerpo, con la cara) y dos hidrógenos chicos que
   hacen de manos, a 104,5° (el ángulo real de la molécula).
 
   Desde el 14/11 (pedido de Sofia: "Moli debería ser la de 3D que hicimos
@@ -59,7 +60,7 @@ export default function Moli({ animo = 'feliz', fase = 'liquido', tamano = 240 }
       className={`moli moli--${fase}`}
       style={{ width: tamano, height: Math.round(tamano * 0.9) }}
       role="img"
-      aria-label={`Moli, la molécula de agua, ${DESCRIPCION[a]}`}
+      aria-label={`Umi, el personaje guía, ${DESCRIPCION[a]}`}
     >
       <span className="moli__sombra" aria-hidden="true" />
       <span className={`moli__cuerpo ${animacion}`} aria-hidden="true">
