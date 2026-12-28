@@ -21,9 +21,9 @@ export function azar(semilla) {
 /* ---------- Incubadora ---------- */
 // VALIDAR: rangos aproximados de incubación (frío ≈ 4–10 °C, templado ≈ 20–25 °C, tibio ≈ 37 °C).
 export const TEMPERATURAS = [
-  { id: 'frio', nombre: 'Frío', detalle: 'Como adentro de la heladera', color: '#93AEEB', nivel: 0.22, tiempos: ['Recién sembrada', '3 días', '7 días'] },
-  { id: 'templado', nombre: 'Templado', detalle: 'Como un día de primavera', color: '#8ED5C3', nivel: 0.55, tiempos: ['Recién sembrada', '24 horas', '48 horas'] },
-  { id: 'tibio', nombre: 'Tibio', detalle: 'Como adentro de tu cuerpo', color: '#F2B13B', nivel: 0.82, tiempos: ['Recién sembrada', '24 horas', '48 horas'] },
+  { id: 'frio', nombre: 'Frío', detalle: 'Como adentro de la heladera', grados: 4, color: '#93AEEB', nivel: 0.22, tiempos: ['Recién sembrada', '3 días', '7 días'] },
+  { id: 'templado', nombre: 'Templado', detalle: 'Como un día de primavera', grados: 22, color: '#8ED5C3', nivel: 0.55, tiempos: ['Recién sembrada', '24 horas', '48 horas'] },
+  { id: 'tibio', nombre: 'Tibio', detalle: 'Como adentro de tu cuerpo', grados: 37, color: '#F2B13B', nivel: 0.82, tiempos: ['Recién sembrada', '24 horas', '48 horas'] },
 ];
 export const temperaturaPorId = (id) => TEMPERATURAS.find((t) => t.id === id) || TEMPERATURAS[1];
 

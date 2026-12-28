@@ -3,7 +3,7 @@ import GloboMoli from '../../../components/GloboMoli';
 import Aviso from '../../../components/Aviso';
 import Micrografia from '../../../components/Micrografia';
 import { ambientePorId } from '../datos';
-import { temperaturaPorId, resultadoPlaca, simplificarTrazo, trazoZigzag, esZigzag } from '../laboratorio';
+import { TEMPERATURAS, temperaturaPorId, resultadoPlaca, simplificarTrazo, trazoZigzag, esZigzag } from '../laboratorio';
 import { Cabeza, AvisoCapa, sumarError, useTiempos, ChipAmbiente, sinMovimiento } from '../piezas/comunes';
 import Arrastrable from '../piezas/Arrastrable';
 import Placa, { PlacaVidrio } from '../piezas/Placa';
@@ -11,7 +11,7 @@ import { Asa, Mechero, Tubo } from '../piezas/Instrumentos';
 import Reloj from '../piezas/Reloj';
 import Ventana from '../../../components/Ventana';
 import Protocolo from '../piezas/Protocolo';
-import IncubadoraReal, { REFERENCIAS, zonaDe } from '../piezas/IncubadoraReal';
+import IncubadoraReal from '../piezas/IncubadoraReal';
 import { colorMuestra } from './Muestra';
 
 const META = 1000; // largo de trazo que alcanza para sembrar
@@ -42,8 +42,8 @@ export default function Cultivo({ progreso }) {
   const [trazos, setTrazos] = useState([]);
   const [largo, setLargo] = useState(0);
   const [tapada, setTapada] = useState(false);
-  const [grados, setGrados] = useState(null); // lo que marca la incubadora
-  const temp = zonaDe(grados); // frio | templado | tibio
+  const [temp, setTemp] = useState(null); // frio | templado | tibio
+  const grados = temp ? temperaturaPorId(temp).grados : null; // lo que marca la incubadora
   const [momento, setMomento] = useState(0);
   const [error, setError] = useState(null);
   const [protocolo, setProtocolo] = useState(false); // la hoja con todos los pasos, abierta
@@ -87,7 +87,7 @@ export default function Cultivo({ progreso }) {
     trazosRef.current = [];
     largoRef.current = 0;
     setTapada(false);
-    setGrados(null);
+    setTemp(null);
     setMomento(0);
     setError(null);
     setPista(null);
@@ -208,14 +208,15 @@ export default function Cultivo({ progreso }) {
     }
     setPaso('incubadora');
   }
+  // Un solo toque: el reloj corre y la placa pasa sola por los dos momentos
   function esperar() {
-    const sig = momento + 1;
-    setMomento(sig);
-    if (sig === 2 && placa.contaminada) {
+    setMomento(1);
+    tiempo(() => setMomento(2), 2600);
+    if (placa.contaminada) {
       tiempo(() => {
         setError('contaminada');
         sumarError(progreso, 'asa');
-      }, 1700);
+      }, 4300);
     }
   }
 
@@ -267,14 +268,17 @@ export default function Cultivo({ progreso }) {
     animo = tapada ? 'feliz' : 'piensa';
   }
   if (paso === 'incubadora') {
-    titulo = 'Elegí la temperatura';
-    instruccion = 'La incubadora mantiene la placa siempre a esos grados.';
-    moli = `Tu muestra es de ${amb.nombre.toLowerCase()}. ¿Qué temperatura les gustará a esos microbios?`;
+    titulo = '¿Frío, templado o tibio?';
+    instruccion = 'Elegí cómo va a estar tu placa adentro de la incubadora.';
+    moli =
+      amb.tipo === 'animal'
+        ? 'Estos microbios vivían adentro de un animal. ¿Ahí hace frío o calor?'
+        : `Pensá de dónde salió tu muestra: ${amb.nombre.toLowerCase()}. ¿Ahí hace frío o calor?`;
     animo = 'piensa';
   }
   if (paso === 'tiempo') {
     titulo = momento === 0 ? 'Ahora, a esperar' : momento === 1 ? '¡Algo está creciendo!' : '¡Mirá cuánto crecieron!';
-    instruccion = momento < 2 ? 'Los microbios necesitan tiempo para crecer. Adelantá el reloj.' : 'Cada puntito es una colonia.';
+    instruccion = momento === 0 ? 'Tocá «Esperar» y mirá adentro de la incubadora.' : momento === 1 ? 'El reloj sigue corriendo…' : 'Cada puntito es una colonia.';
     moli =
       momento === 0
         ? temp === 'frio'
@@ -419,21 +423,23 @@ export default function Cultivo({ progreso }) {
 
       {paso === 'incubadora' && (
         <div className="a1-incubar">
-          <IncubadoraReal grados={grados} onCambiar={setGrados}>
+          <IncubadoraReal grados={grados} color={temp && temperaturaPorId(temp).color}>
             <Placa placa={placa} momento={0} tamano={150} tapa />
           </IncubadoraReal>
           <div className="a1-incubar__opciones">
-            <p className="a1-incubar__ayuda">Subí o bajá el termómetro (o usá ▲ ▼). Para comparar:</p>
-            <div className="a1-refs" role="group" aria-label="Temperaturas para comparar">
-              {REFERENCIAS.map((r) => (
-                <button key={r.grados} type="button" className={`a1-ref ${grados === r.grados ? 'a1-ref--sel' : ''}`} onClick={() => setGrados(r.grados)}>
-                  <b>{r.detalle}</b>
-                  <span>{r.nombre}</span>
+            <div className="a1-temps" role="group" aria-label="Temperatura de la incubadora">
+              {TEMPERATURAS.map((x) => (
+                <button key={x.id} type="button" className={`a1-temp ${temp === x.id ? 'a1-temp--sel' : ''}`} aria-pressed={temp === x.id} onClick={() => setTemp(x.id)}>
+                  <Termometro nivel={x.nivel} color={x.color} alto={72} />
+                  <span>
+                    <b>{x.nombre}</b>
+                    <small>{x.detalle}</small>
+                  </span>
                 </button>
               ))}
             </div>
-            <button className="btn btn--experimentar btn--grande" disabled={grados == null} onClick={() => setPaso('tiempo')}>
-              Cerrar la puerta e incubar
+            <button className="btn btn--experimentar btn--grande" disabled={!temp} onClick={() => setPaso('tiempo')}>
+              Cerrar la puerta
             </button>
           </div>
         </div>
@@ -441,7 +447,7 @@ export default function Cultivo({ progreso }) {
 
       {paso === 'tiempo' && (
         <div className="a1-espera">
-          <IncubadoraReal grados={grados} encendida>
+          <IncubadoraReal grados={grados} color={t.color} encendida>
             <Placa placa={placa} momento={momento} tamano={260} tapa />
           </IncubadoraReal>
           <div className="a1-espera__lado">
@@ -454,16 +460,15 @@ export default function Cultivo({ progreso }) {
                 </li>
               ))}
             </ol>
-            {momento < 2 ? (
+            {momento === 0 && (
               <button className="btn btn--experimentar btn--grande" onClick={esperar}>
-                Esperar {t.tiempos[momento + 1]}
+                Esperar {t.tiempos[2]}
               </button>
-            ) : (
-              !placa.contaminada && (
-                <button className="btn btn--primario btn--grande anim-crecer" onClick={() => setPaso('resultado')}>
-                  Sacar la placa y mirarla
-                </button>
-              )
+            )}
+            {momento === 2 && !placa.contaminada && (
+              <button className="btn btn--primario btn--grande anim-crecer" onClick={() => setPaso('resultado')}>
+                Sacar la placa y mirarla
+              </button>
             )}
           </div>
         </div>
