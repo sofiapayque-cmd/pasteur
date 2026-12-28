@@ -66,6 +66,21 @@ export default function Microscopio({ progreso, muestra, mision, vivo }) {
   }, [pausada, vivo, muestra.id]);
 
   const blanqueo = useCallback((x, y) => factorBlanqueo(vivo.expos[muestra.id], x, y), [vivo, muestra.id]);
+
+  /*
+    Los controles aparecen de a poco, para no mostrar todo junto:
+    1. aumento y enfoque · 2. las luces, cuando ya probó otro aumento ·
+    3. la profundidad, cuando ya probó una luz de color.
+    Si una pista que está leyendo necesita uno, aparece enseguida (y la
+    profundidad también, si la muestra arranca fuera de foco en otro plano).
+    Lo que ya apareció queda para los casos que siguen.
+  */
+  const pistas = datos.pistas?.[mision.id] || 1;
+  const pideLuz = mision.pistas.slice(0, pistas).some((p) => /\bluz\b|tinte/i.test(p));
+  const pidePlano = escena.zInicio === 0 || mision.pistas.slice(0, pistas).some((p) => /plano/i.test(p));
+  const conLuces = Boolean(datos.verLuces) || pideLuz;
+  const conPlanos = Boolean(datos.verPlanos) || pidePlano;
+
   const cambiar = (cambio) => {
     ultimoCambio.current = Date.now();
     setAviso((a) => (a === 'ok' ? a : null));
@@ -86,6 +101,7 @@ export default function Microscopio({ progreso, muestra, mision, vivo }) {
       el.animate([{ transform: `scale(${desde})`, opacity: 0.6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' });
     }
     cambiar({ a });
+    if (!datos.verLuces) progreso.guardar({ verLuces: true });
   };
   const luz = (c) => {
     let l;
@@ -99,6 +115,7 @@ export default function Microscopio({ progreso, muestra, mision, vivo }) {
         .join('');
     }
     cambiar({ l });
+    if (l && l !== 'w' && !datos.verPlanos) progreso.guardar({ verPlanos: true });
   };
   const ponerAceite = () => {
     setGota((g) => g + 1);
@@ -189,7 +206,6 @@ export default function Microscopio({ progreso, muestra, mision, vivo }) {
 
   const fotosMuestra = (datos.fotos || []).filter((f) => f.m === muestra.id);
   const buenas = fotosMuestra.filter((f) => !f.e);
-  const pistas = datos.pistas?.[mision.id] || 1;
   const otraPista = () => progreso.guardar({ pistas: { ...(datos.pistas || {}), [mision.id]: Math.min(mision.pistas.length, pistas + 1) } });
 
   /* ---- Lo que dice Moli ---- */
@@ -198,10 +214,10 @@ export default function Microscopio({ progreso, muestra, mision, vivo }) {
   else if (lechosa) moli = ['A 100x hace falta una gota de aceite.', 'piensa'];
   else if (fluo && minBlanqueo < 0.55) moli = ['¡Se apaga! La luz gasta el tinte: es fotoblanqueo. Movete a otra zona.', 'duda'];
   else if (d > 2.5 && quieto > 2500) moli = ['Se ve borroso: girá el tornillo de enfoque.', 'piensa'];
-  else if (statsRef.current.nitidas === 0 && quieto > 1500) moli = ['Acá no hay nada en foco. Probá otro plano o mové la muestra.', 'piensa'];
+  else if (statsRef.current.nitidas === 0 && quieto > 1500) moli = [conPlanos ? 'Acá no hay nada en foco. Probá otro plano o mové la muestra.' : 'Acá no hay nada en foco. Mové la muestra.', 'piensa'];
   else if (fotosMuestra.length > 0 && !buenas.length) moli = ['Para decir «¡Lo encontré!» necesitás una foto nítida.', 'piensa'];
   else if (fotosMuestra.length === 0 && v.a === 4 && v.l === 'w') moli = ['Arrastrá la muestra para recorrerla. Con 4x ves mucho lugar.', 'feliz'];
-  else if (v.l === 'w' && muestra.id !== 'hoja') moli = ['Casi todo es transparente. Probá prender un color.', 'piensa'];
+  else if (v.l === 'w' && muestra.id !== 'hoja') moli = [conLuces ? 'Casi todo es transparente. Probá prender un color.' : 'Casi todo es transparente. Probá otro aumento.', 'piensa'];
   else if (v.l === 'w') moli = ['Con luz blanca la hoja se ve verde. ¿Y con fluorescencia?', 'piensa'];
   else if (v.a >= 40) moli = ['Con más aumento ves menos lugar, pero más detalle.', 'feliz'];
   else if (v.a === 4) moli = ['Para ver detalles, subí el aumento.', 'feliz'];
@@ -229,7 +245,7 @@ export default function Microscopio({ progreso, muestra, mision, vivo }) {
             ))}
           </div>
         </fieldset>
-        <fieldset className="a3-control">
+        {conLuces && <fieldset className="a3-control anim-crecer">
           <legend className="etiqueta">Luz · canales</legend>
           <div className="a3-grilla2">
             {LUCES.map((c) => {
@@ -245,7 +261,12 @@ export default function Microscopio({ progreso, muestra, mision, vivo }) {
               );
             })}
           </div>
-        </fieldset>
+        </fieldset>}
+        {!(conLuces && conPlanos) && (
+          <button type="button" className="enlace a3-mas-controles" onClick={() => progreso.guardar({ verLuces: true, verPlanos: true })}>
+            Ver todos los controles
+          </button>
+        )}
       </aside>
 
       {/* Centro: el ocular */}
@@ -258,9 +279,11 @@ export default function Microscopio({ progreso, muestra, mision, vivo }) {
           <div className="a3-ocular__esquina a3-ocular__esquina--sd" aria-live="off">
             <span>X {Math.round(v.x)} µm</span>
             <span>Y {Math.round(v.y)} µm</span>
-            <span>
-              PLANO {v.z + 1}/{PLANOS}
-            </span>
+            {conPlanos && (
+              <span>
+                PLANO {v.z + 1}/{PLANOS}
+              </span>
+            )}
           </div>
           <Mapa escena={escena} v={v} fotos={fotosMuestra} onIr={(x, y) => cambiar({ x, y })} />
           <div className="a3-ocular__esquina a3-ocular__esquina--id">
@@ -343,7 +366,7 @@ export default function Microscopio({ progreso, muestra, mision, vivo }) {
               </button>
             </div>
           </fieldset>
-          <fieldset className="a3-control a3-profundidad">
+          {conPlanos && <fieldset className="a3-control a3-profundidad anim-crecer">
             <legend className="etiqueta">Profundidad</legend>
             <span className="a3-profundidad__extremo">arriba</span>
             <div className="a3-profundidad__capas">
@@ -354,7 +377,7 @@ export default function Microscopio({ progreso, muestra, mision, vivo }) {
               ))}
             </div>
             <span className="a3-profundidad__extremo">abajo</span>
-          </fieldset>
+          </fieldset>}
         </div>
         <button className="btn btn--experimentar btn--grande a3-capturar" onClick={capturar}>
           <svg viewBox="0 0 28 22" width="26" height="20" aria-hidden="true">

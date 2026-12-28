@@ -996,3 +996,159 @@
 .a2-veredicto__fila {
   grid-template-columns: 1fr 1fr auto;
 }
+
+/* ---------- Pantallas chicas (Ceibal de 1024×600): todo a la vista, en columnas ---------- */
+@media (min-width: 900px) and (max-height: 740px) {
+  .a2-dos,
+  .a2-dos--cond,
+  .a2-dos--comparar {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 20px;
+  }
+  .a2-panel {
+    gap: 10px;
+    padding-top: 0;
+  }
+  .a2-titulo {
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+  .a2-titulo h1 {
+    font-size: 32px;
+  }
+  .a2-titulo p,
+  .a2-instruccion {
+    font-size: 17px;
+  }
+  .a2-h {
+    font-size: 28px;
+  }
+  .a2-visor {
+    height: calc(100vh - 150px);
+  }
+  .a2-visor--mini {
+    height: 130px;
+  }
+  .a2-visor--sim {
+    height: calc(100vh - 230px);
+  }
+  .a2-visor--comp {
+    height: 145px;
+  }
+  .a2-ctrl {
+    min-width: 40px;
+    height: 40px;
+  }
+  .a2-visor__controles {
+    gap: 4px;
+  }
+  .a2-comparar--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .a2-modelos {
+    gap: 16px;
+  }
+
+  /* Hipótesis */
+  .a2-hipo {
+    gap: 12px;
+  }
+  .a2-hipo-dos {
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 20px;
+  }
+  .a2-hipo-dos .a2-visor {
+    height: 260px;
+    margin-top: 0;
+  }
+  .a2-frase {
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+  .a2-frase--pred {
+    flex-wrap: wrap;
+  }
+  .a2-frase__conector {
+    font-size: 26px;
+  }
+  .a2-opcion {
+    font-size: 17px;
+  }
+  .a2-opcion--fila {
+    min-height: 56px;
+    padding: 4px 18px 4px 10px;
+  }
+  .a2-opcion--carta {
+    width: 180px;
+    padding: 8px 10px 12px;
+  }
+
+  /* Condiciones */
+  .a2-instrumentos {
+    gap: 12px;
+  }
+  .a2-instrumento {
+    padding: 10px 20px 12px 16px;
+  }
+  .a2-instrumento__cuerpo {
+    gap: 6px;
+  }
+
+  /* Notas de cuaderno: letra más chica, para que los botones queden a la vista */
+  .a2-panel .aviso-moli {
+    padding: 14px 16px 14px 52px;
+    background-image:
+      linear-gradient(90deg, transparent 40px, rgba(239, 111, 94, 0.45) 40px 42px, transparent 42px),
+      repeating-linear-gradient(transparent 0 25px, rgba(147, 174, 235, 0.42) 25px 26px);
+  }
+  .a2-panel .aviso-moli__cara {
+    display: none; /* Moli ya está en la cabecera */
+  }
+  .a2-panel .aviso-moli__titulo {
+    font-size: 23px;
+    line-height: 26px;
+  }
+  .a2-panel .aviso-moli__cuerpo {
+    font-size: 18px;
+    line-height: 26px;
+  }
+  .a2-veredicto {
+    padding: 14px 18px 12px 54px;
+  }
+  .a2-veredicto__bien {
+    font-size: 22px;
+    line-height: 26px;
+  }
+  .a2-veredicto__fila p {
+    font-size: 18px;
+    line-height: 24px;
+  }
+  .a2-sello--chico {
+    width: 96px;
+    height: 96px;
+    font-size: 10px;
+  }
+  .a2-sello--chico b {
+    font-size: 15px;
+  }
+
+  /* Informe */
+  .a2-informe {
+    max-width: none;
+    gap: 12px;
+    padding: 16px 24px 18px;
+  }
+  .a2-informe__cabeza h1 {
+    font-size: 30px;
+  }
+  .a2-informe__cuerpo {
+    grid-template-columns: 200px minmax(0, 1fr) auto;
+  }
+  .a2-visor--informe {
+    height: 170px;
+  }
+  .a2-informe__cierre {
+    max-width: none;
+    font-size: 17px;
+  }
+}

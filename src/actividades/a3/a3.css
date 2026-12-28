@@ -1189,3 +1189,65 @@
     display: none;
   }
 }
+
+.a3-mas-controles {
+  align-self: flex-start;
+  font-size: 15px;
+}
+
+/* ---------- Pantallas chicas (Ceibal de 1024×600): todo a la vista ---------- */
+@media (min-width: 900px) and (max-height: 740px) {
+  .a3-pantalla {
+    gap: 14px;
+  }
+  .a3-titular {
+    gap: 4px;
+  }
+  .a3-titular h1 {
+    font-size: 32px;
+  }
+  .a3-muestras,
+  .a3-casos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 0;
+    gap: 18px;
+  }
+
+  /* Microscopio: columnas más bajas */
+  .a3-micro__lado {
+    gap: 10px;
+  }
+  .a3-control > legend {
+    margin-bottom: 4px;
+  }
+  .a3-micro .a3-grilla2 {
+    gap: 6px;
+  }
+  .a3-micro .a3-boton {
+    min-height: 44px;
+  }
+  .a3-micro .a3-luz {
+    padding: 0 6px;
+    gap: 6px;
+  }
+  .a3-micro .a3-luz small {
+    font-size: 11px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .a3-tcaso {
+    padding: 10px 14px 8px 18px;
+  }
+  .a3-tcaso__titulo {
+    font-size: 19px;
+    margin-bottom: 2px;
+  }
+  .a3-tcaso__nav {
+    margin: 2px 0 4px;
+  }
+  .a3-tcaso__pista {
+    min-height: 0;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+}

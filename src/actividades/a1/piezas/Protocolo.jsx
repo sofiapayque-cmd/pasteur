@@ -1,6 +1,6 @@
 /*
   PROTOCOLO: los pasos para sembrar una placa, como una hoja del cuaderno del laboratorio.
-  Se ve siempre al lado de la mesa: qué hice (tachado con ✓), qué toca ahora
+  Se abre con «Ver todos los pasos»: qué hice (tachado con ✓), qué toca ahora
   (resaltado, con un "¿por qué?" corto) y qué viene después.
   Así el niño entiende el orden sin tener que adivinar.
 */
