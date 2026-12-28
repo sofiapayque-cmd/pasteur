@@ -56,7 +56,7 @@ export default function MandarActividad({
   return (
     <main className="pantalla aulas">
       <FondoVivo semilla={9} />
-      <Cabecera volverA={`/maestra/aulas/${aula.id}`} miga={`Inicio › Mis aulas › ${aula.nombre} › ${t.titulo}`} derecha={<CuentaDocente nombre={cuenta} />} />
+      <Cabecera volverA={`/maestra/aulas/${aula.id}`} miga={aula.nombre} derecha={<CuentaDocente nombre={cuenta} />} />
       <form className="aulas__cuerpo" onSubmit={enviar}>
         <div>
           <h1>{t.titulo}</h1>

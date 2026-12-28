@@ -227,7 +227,7 @@ export default function Asistente({
   return (
     <main className="pantalla asis">
       <FondoVivo semilla={13} opacidad={0.35} />
-      <Cabecera volverA="/maestra" miga="Inicio › Maestras › Preguntale al Pasteur" derecha={<CuentaDocente nombre={cuenta} />} />
+      <Cabecera volverA="/maestra" derecha={<CuentaDocente nombre={cuenta} />} />
       <div className="asis__cuerpo">
         <div className="asis__cabeza">
           <div>

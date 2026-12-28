@@ -53,7 +53,7 @@ export default function MisAulas({ aulas, cuenta, anioActual }: { aulas: AulaCon
     return (
       <main className="pantalla aulas">
         <FondoVivo semilla={9} />
-        <Cabecera miga="Inicio › Maestras › Mis aulas" derecha={<CuentaDocente nombre={cuenta} />} />
+        <Cabecera miga="Mis aulas" derecha={<CuentaDocente nombre={cuenta} />} />
         <div className="aulas__cuerpo">
           <Tarjetas aula={aula} tarjetas={estado.tarjetas} mensaje={estado.mensaje} onListo={() => router.push(`/maestra/aulas/${aula.id}`)} />
         </div>
@@ -64,7 +64,7 @@ export default function MisAulas({ aulas, cuenta, anioActual }: { aulas: AulaCon
   return (
     <main className="pantalla aulas">
       <FondoVivo semilla={9} />
-      <Cabecera volverA="/maestra" miga="Inicio › Maestras › Mis aulas" derecha={<CuentaDocente nombre={cuenta} />} />
+      <Cabecera volverA="/maestra" derecha={<CuentaDocente nombre={cuenta} />} />
       <div className="aulas__cuerpo">
         <div>
           <span className="etiqueta">Aulas</span>

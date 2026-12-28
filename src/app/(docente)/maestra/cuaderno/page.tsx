@@ -29,7 +29,7 @@ export default async function Page() {
   return (
     <main className="pantalla aulas">
       <FondoVivo semilla={9} />
-      <Cabecera volverA="/maestra" miga="Inicio › Maestras › Mi cuaderno" derecha={<CuentaDocente nombre={docente.nombre || docente.email || 'Maestra'} />} />
+      <Cabecera volverA="/maestra" derecha={<CuentaDocente nombre={docente.nombre || docente.email || 'Maestra'} />} />
       <div className="aulas__cuerpo">
         <div className="aula__cabeza">
           <div>

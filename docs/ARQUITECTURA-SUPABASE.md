@@ -348,7 +348,7 @@ Migración 20 (`20261107130000_acceso_e_historial.sql`). Solo agrega: no cambia 
 
 ### Preguntas del Pasteur dentro de las actividades
 
-- En cada actividad, un botón **"Preguntas del Pasteur"** abre la lista de respuestas aprobadas de esa actividad. Los chicos **eligen de la lista, no escriben**: así no hay texto libre de chicos ni moderación.
+- En la última etapa de cada actividad, un botón **"Preguntas del Pasteur"** abre la lista de respuestas aprobadas de esa actividad. Los chicos **eligen de la lista, no escriben**: así no hay texto libre de chicos ni moderación.
 - Solo respuestas publicadas, con sus fuentes. Si todavía no hay, lo dice y sugiere preguntarle a la maestra.
 - Solo aparece con el asistente prendido (`NEXT_PUBLIC_ASISTENTE=1`).
 
