@@ -287,7 +287,7 @@ export default function Antibioticos({ progreso }) {
               </span>
               {elegido === ab.id && (
                 <button className="btn btn--claro a1-btn-chico" onClick={() => lugarLibre(ab.id)}>
-                  Ponerlo en un lugar libre
+                  {puesto ? 'Moverlo' : 'Ponerlo'}
                 </button>
               )}
             </div>

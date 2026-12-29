@@ -56,6 +56,13 @@
   width: 100%;
   height: 100%;
 }
+/* Cada capa se recorta en círculo: en Safari no alcanza con el borde redondo del contenedor */
+.a3-campo__lente,
+.a3-campo__grano,
+.a3-campo__vineta {
+  -webkit-clip-path: circle(50%);
+  clip-path: circle(50%);
+}
 .a3-campo__lienzo {
   display: block;
 }
@@ -142,40 +149,11 @@
   transform: translateY(-4px);
   border-color: var(--filamento);
 }
-.a3-porta__vidrio {
-  position: relative;
-  width: 100%;
-  height: 132px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 6px;
-  border: 1.5px solid rgba(147, 174, 235, 0.8);
-  background: linear-gradient(120deg, rgba(255, 255, 255, 0.95) 0%, rgba(228, 231, 236, 0.55) 45%, rgba(255, 255, 255, 0.9) 60%, rgba(212, 220, 247, 0.5) 100%);
-  overflow: hidden;
-  margin-bottom: 4px;
-}
-.a3-porta__codigo {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: repeating-linear-gradient(135deg, #f4f2ea 0 4px, #eceadf 4px 8px);
-  border-right: 1.5px solid rgba(147, 174, 235, 0.8);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  color: var(--tinta);
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-}
-.a3-porta__gota {
-  margin-left: 52px;
-  box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.9), 0 0 0 7px rgba(114, 114, 238, 0.35), 0 10px 24px rgba(47, 74, 133, 0.25);
+.a3-porta .a3-porta__imagen {
+  align-self: center;
+  width: clamp(132px, 23vh, 210px) !important;
+  height: clamp(132px, 23vh, 210px) !important;
+  margin-bottom: 6px;
 }
 .a3-porta__nombre {
   font-family: var(--font-display);
