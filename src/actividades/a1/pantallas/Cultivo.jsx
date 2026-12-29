@@ -14,6 +14,13 @@ import Protocolo from '../piezas/Protocolo';
 import IncubadoraReal from '../piezas/IncubadoraReal';
 import { colorMuestra } from './Muestra';
 
+// La hipótesis se hace con la puerta cerrada, antes de ver qué creció
+const HIPOTESIS = [
+  { id: 'muchas', texto: 'Muchas colonias' },
+  { id: 'pocas', texto: 'Pocas colonias' },
+];
+const MUCHAS = 10; // desde cuántas colonias decimos que son muchas
+
 const META = 1000; // largo de trazo que alcanza para sembrar
 
 export function Termometro({ nivel = 0.5, color = '#EF6F5E', alto = 90 }) {
@@ -45,6 +52,7 @@ export default function Cultivo({ progreso }) {
   const [temp, setTemp] = useState(null); // frio | templado | tibio
   const grados = temp ? temperaturaPorId(temp).grados : null; // lo que marca la incubadora
   const [momento, setMomento] = useState(0);
+  const [hipotesis, setHipotesis] = useState(null); // muchas | pocas
   const [error, setError] = useState(null);
   const [protocolo, setProtocolo] = useState(false); // la hoja con todos los pasos, abierta
   const [pista, setPista] = useState(null);
@@ -89,6 +97,7 @@ export default function Cultivo({ progreso }) {
     setTapada(false);
     setTemp(null);
     setMomento(0);
+    setHipotesis(null);
     setError(null);
     setPista(null);
     setFilas(0);
@@ -209,7 +218,8 @@ export default function Cultivo({ progreso }) {
     setPaso('incubadora');
   }
   // Un solo toque: el reloj corre y la placa pasa sola por los dos momentos
-  function esperar() {
+  function esperar(idea) {
+    setHipotesis(idea);
     setMomento(1);
     tiempo(() => setMomento(2), 2600);
     if (placa.contaminada) {
@@ -223,7 +233,7 @@ export default function Cultivo({ progreso }) {
   function guardarPlaca(irAMesa = true) {
     const n = cultivos.reduce((max, c) => Math.max(max, Number(String(c.id).slice(1)) || 0), 0) + 1;
     const { colonias, tipos } = resultadoPlaca(placa);
-    const nueva = { id: `p${n}`, muestra: muestra.id, ...placa, colonias, tipos };
+    const nueva = { id: `p${n}`, muestra: muestra.id, ...placa, colonias, tipos, hipotesis };
     const lista = [...cultivos, nueva].slice(-8);
     if (irAMesa) progreso.ir('mesa', { cultivos: lista, cultivando: null });
     else {
@@ -277,21 +287,20 @@ export default function Cultivo({ progreso }) {
     animo = 'piensa';
   }
   if (paso === 'tiempo') {
-    titulo = momento === 0 ? 'Ahora, a esperar' : momento === 1 ? '¡Algo está creciendo!' : '¡Mirá cuánto crecieron!';
-    instruccion = momento === 0 ? 'Tocá «Esperar» y mirá adentro de la incubadora.' : momento === 1 ? 'El reloj sigue corriendo…' : 'Cada puntito es una colonia.';
+    titulo = momento === 0 ? '¿Qué pensás que va a crecer?' : momento === 1 ? '¡Algo está creciendo!' : '¡Mirá cuánto crecieron!';
+    instruccion = momento === 0 ? `Elegí tu hipótesis. Después pasan ${t.tiempos[2]} en la incubadora.` : momento === 1 ? 'El reloj sigue corriendo…' : 'Cada puntito es una colonia.';
     moli =
       momento === 0
-        ? temp === 'frio'
-          ? 'En frío todo crece más despacio: hay que esperar días.'
-          : 'Los microbios son muy chiquitos: hay que esperar a que se multipliquen.'
+        ? 'Una hipótesis es lo que pensás que va a pasar, antes de verlo.'
         : momento === 1
           ? 'Cada puntito es una colonia: muchísimas bacterias juntas que vienen de una sola.'
           : '¡Crecieron justo por donde pasaste el asa!';
-    animo = momento === 2 ? 'alegria' : momento === 1 ? 'eureka' : 'escucha';
+    animo = momento === 2 ? 'alegria' : momento === 1 ? 'eureka' : 'piensa';
   }
   if (paso === 'resultado') {
-    moli = res.preferencia < 0.4 ? 'Creció poquito… ¿les gustaría otra temperatura?' : 'Una placa nunca muestra todo lo que hay.';
-    animo = res.preferencia < 0.4 ? 'duda' : 'eureka';
+    const acerto = hipotesis === (res.colonias >= MUCHAS ? 'muchas' : 'pocas');
+    moli = acerto ? `Pensaste que iban a crecer ${hipotesis}, ¡y así fue!` : `Pensaste que iban a crecer ${hipotesis} y pasó otra cosa. ¡Así también se descubre!`;
+    animo = acerto ? 'alegria' : 'eureka';
   }
   if (pista) {
     moli = pista;
@@ -461,9 +470,13 @@ export default function Cultivo({ progreso }) {
               ))}
             </ol>
             {momento === 0 && (
-              <button className="btn btn--experimentar btn--grande" onClick={esperar}>
-                Esperar {t.tiempos[2]}
-              </button>
+              <div className="a1-hipotesis" role="group" aria-label="Tu hipótesis">
+                {HIPOTESIS.map((h) => (
+                  <button key={h.id} type="button" className="btn btn--experimentar btn--grande" onClick={() => esperar(h.id)}>
+                    {h.texto}
+                  </button>
+                ))}
+              </div>
             )}
             {momento === 2 && !placa.contaminada && (
               <button className="btn btn--primario btn--grande anim-crecer" onClick={() => setPaso('resultado')}>
