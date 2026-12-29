@@ -108,7 +108,7 @@ try {
         !v.actividad &&
         !v.preguntasPasteur &&
         v.textos.includes('Entrar con mi tarjeta') &&
-        v.textos.includes('Soy docente') &&
+        v.textos.includes('Acceso docentes') &&
         v.desborde <= 2 &&
         !v.errores.length;
       anotar(`/explorar/${a.id} (${tam.join('×')}) muestra la ficha y no la actividad`, ok, ok ? '' : JSON.stringify({ ...v, textos: undefined }));

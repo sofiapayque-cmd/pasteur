@@ -48,6 +48,7 @@ function cuadernoA1(d) {
   const placa = (id) => cultivos.find((x) => x.id === id);
   const nombrePlaca = (p) => (p ? `${nombreAmb(p.ambiente).toLowerCase()} (${temperaturaPorId(p.temp).nombre.toLowerCase()})` : 'otra placa');
 
+  for (const p of cultivos) if (p.hipotesis) c.hipotesis.push(`Pensó que en la placa de ${nombrePlaca(p)} iban a crecer ${p.hipotesis} colonias.`);
   for (const a of ab) if (a.prediccion && PREDICCION_A1[a.prediccion]) c.hipotesis.push(`Antes de mirar los antibióticos: "${PREDICCION_A1[a.prediccion]}".`);
 
   if (muestras.length) {

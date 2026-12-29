@@ -3,28 +3,12 @@ import GloboMoli from '../../../components/GloboMoli';
 import { ambientePorId } from '../datos';
 import { temperaturaPorId } from '../laboratorio';
 import { Cabeza } from '../piezas/comunes';
-import Placa from '../piezas/Placa';
+import Placa, { PlacaVidrio } from '../piezas/Placa';
 import { Tubo, Mechero } from '../piezas/Instrumentos';
 import { colorMuestra } from './Muestra';
 
 function Icono({ tipo }) {
   const comun = { width: 44, height: 44, viewBox: '0 0 48 48', 'aria-hidden': true };
-  if (tipo === 'muestra')
-    return (
-      <svg {...comun}>
-        <path d="M18 6h12v4h-2v26a4 4 0 0 1-8 0V10h-2z" fill="#FBF9F1" stroke="#2F4A85" strokeWidth="2.5" strokeLinejoin="round" />
-        <path d="M20 26h8v10a4 4 0 0 1-8 0z" fill="#8ED5C3" />
-      </svg>
-    );
-  if (tipo === 'cultivar')
-    return (
-      <svg {...comun}>
-        <ellipse cx="24" cy="26" rx="19" ry="13" fill="#F3E2B3" stroke="#2F4A85" strokeWidth="2.5" />
-        <circle cx="17" cy="24" r="3" fill="#F2B13B" />
-        <circle cx="27" cy="29" r="4" fill="#F4A6BD" />
-        <circle cx="31" cy="21" r="2" fill="#EF6F5E" />
-      </svg>
-    );
   if (tipo === 'comparar')
     return (
       <svg {...comun}>
@@ -34,37 +18,36 @@ function Icono({ tipo }) {
         <circle cx="35" cy="27" r="3" fill="#F4A6BD" />
       </svg>
     );
-  if (tipo === 'antibioticos')
-    return (
-      <svg {...comun}>
-        <circle cx="24" cy="24" r="19" fill="#F3E2B3" stroke="#2F4A85" strokeWidth="2.5" />
-        <circle cx="24" cy="24" r="10" fill="#FBF9F1" />
-        <circle cx="24" cy="24" r="4.5" fill="#fff" stroke="#7272EE" strokeWidth="2" />
-      </svg>
-    );
   return (
     <svg {...comun}>
-      <path d="M10 8h22l6 6v26H10z" fill="#FBF9F1" stroke="#2F4A85" strokeWidth="2.5" strokeLinejoin="round" />
-      <path d="M16 20h16M16 26h16M16 32h10" stroke="#7272EE" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="24" cy="24" r="19" fill="#F3E2B3" stroke="#2F4A85" strokeWidth="2.5" />
+      <circle cx="24" cy="24" r="10" fill="#FBF9F1" />
+      <circle cx="24" cy="24" r="4.5" fill="#fff" stroke="#7272EE" strokeWidth="2" />
     </svg>
   );
 }
 
-function Accion({ icono, titulo, detalle, onClick, disabled, tipo = '' }) {
+function Accion({ icono, titulo, onClick }) {
   return (
-    <button className={`a1-accion ${tipo}`} onClick={onClick} disabled={disabled}>
+    <button type="button" className="a1-accion" onClick={onClick}>
       <span className="a1-accion__icono">
         <Icono tipo={icono} />
       </span>
-      <span className="a1-accion__textos">
-        <b>{titulo}</b>
-        {detalle && <small>{detalle}</small>}
-      </span>
+      <b>{titulo}</b>
     </button>
   );
 }
 
-/* 4 · MESA: el centro del laboratorio. Desde acá se va a cualquier lado. */
+// Los tubos van de a cuatro por gradilla
+const POR_GRADILLA = 4;
+const MAX_PLACAS = 8;
+
+/*
+  4 · MESA: el centro del laboratorio, dibujado como una mesa de verdad.
+  A la izquierda los tubos, en el medio la placa donde se hace el experimento
+  y a la derecha las placas que ya crecieron. Abajo, en el frente de la mesa,
+  aparece lo que se puede hacer con esas placas.
+*/
 export default function Mesa({ progreso }) {
   const muestras = progreso.datos.muestras || [];
   const cultivos = progreso.datos.cultivos || [];
@@ -73,12 +56,16 @@ export default function Mesa({ progreso }) {
   const [sel, setSel] = useState(primeraSin?.id || muestras[muestras.length - 1]?.id);
   const seleccionada = muestras.find((m) => m.id === sel);
   const limpias = cultivos.filter((c) => !c.contaminada);
+  const elegido = seleccionada ? ambientePorId(seleccionada.ambiente) : null;
+  const llena = cultivos.length >= MAX_PLACAS;
+  const gradillas = [];
+  for (let i = 0; i < Math.max(1, muestras.length); i += POR_GRADILLA) gradillas.push(muestras.slice(i, i + POR_GRADILLA));
   const yaAntibioticos = (progreso.datos.antibioticos || []).length > 0;
 
   let moli = '¡Bienvenido al laboratorio! Elegí qué hacer.';
   let animo = 'feliz';
   if (!muestras.length) {
-    moli = 'Tu gradilla está vacía. ¡Vamos a buscar muestras!';
+    moli = 'Todavía no hay tubos. ¡Vamos a buscar muestras!';
     animo = 'piensa';
   } else if (!cultivos.length) {
     moli = `Tenés ${muestras.length === 1 ? 'una muestra' : `${muestras.length} muestras`}. ¿Vemos qué crece si la cultivamos?`;
@@ -96,98 +83,83 @@ export default function Mesa({ progreso }) {
         etiqueta="Laboratorio"
         titulo="Tu mesa de laboratorio"
         extra={
-          <button className="btn btn--primario a1-btn-fin" disabled={!muestras.length} onClick={() => progreso.ir('conclusiones')}>
-            Terminar y ver mi cuaderno
-          </button>
+          muestras.length > 0 && (
+            <button className="btn btn--claro a1-btn-fin" onClick={() => progreso.ir('conclusiones')}>
+              Terminar y ver mi cuaderno
+            </button>
+          )
         }
       >
-        Elegí qué hacer. Podés ir y volver cuando quieras.
+        {muestras.length > 1 ? 'Elegí un tubo y tocá la placa del medio.' : muestras.length ? 'Tocá la placa para cultivar tu muestra.' : 'Primero hay que buscar una muestra.'}
       </Cabeza>
 
-      <div className="a1-mesa__cuerpo">
-        <div className="a1-mesa__superficie">
-          <div className="a1-mesa__estante">
-            <span className="etiqueta etiqueta--oscura">Gradilla · tus muestras</span>
-            <div className="a1-gradilla" role="radiogroup" aria-label="Tus muestras">
-              {muestras.map((m, i) => {
-                const a = ambientePorId(m.ambiente);
-                if (!a) return null;
-                return (
-                  <button
-                    key={m.id}
-                    role="radio"
-                    aria-checked={sel === m.id}
-                    className={`a1-gradilla__tubo anim-crecer ${sel === m.id ? 'a1-gradilla__tubo--sel' : ''}`}
-                    style={{ animationDelay: `${i * 0.08}s` }}
-                    onClick={() => setSel(m.id)}
-                    title={a.nombre}
-                  >
-                    <Tubo alto={150} color={colorMuestra(a)} tapa={a.color} codigo={a.codigo} />
-                    <span className="a1-gradilla__nombre">{a.nombre}</span>
-                    <span className={`a1-gradilla__estado ${cultivada(m) ? 'hecho' : ''}`}>{cultivada(m) ? 'Cultivada' : 'Sin cultivar'}</span>
-                  </button>
-                );
-              })}
-              {Array.from({ length: Math.max(0, 4 - muestras.length) }, (_, i) => (
-                <span key={`v${i}`} className="a1-gradilla__vacio" aria-hidden="true" />
+      <div className="a1-mesa__mueble">
+        <div className="a1-mesa__tablero">
+          <div className="a1-mesa__muestras">
+            <div role="radiogroup" aria-label="Tus muestras" className={gradillas.length > 1 ? 'a1-mesa__gradillas a1-mesa__gradillas--dos' : 'a1-mesa__gradillas'}>
+              {gradillas.map((tubos, g) => (
+                <div key={g} className="a1-gradilla">
+                  {tubos.map((m) => {
+                    const a = ambientePorId(m.ambiente);
+                    if (!a) return null;
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={sel === m.id}
+                        aria-label={`${a.nombre}${cultivada(m) ? ', ya cultivada' : ''}`}
+                        className={`a1-gradilla__tubo ${sel === m.id ? 'a1-gradilla__tubo--sel' : ''}`}
+                        onClick={() => setSel(m.id)}
+                      >
+                        <Tubo alto={150} color={colorMuestra(a)} tapa={a.color} codigo={a.codigo} />
+                        <span className="a1-gradilla__nombre">{a.nombre}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               ))}
-              <span className="a1-gradilla__barra" aria-hidden="true" />
             </div>
+            <button type="button" className="btn btn--claro a1-btn-chico" onClick={() => progreso.ir('paisaje')}>
+              Buscar otra muestra
+            </button>
           </div>
 
-          <div className="a1-mesa__placas">
-            <span className="etiqueta etiqueta--oscura">Tus placas</span>
+          <button
+            type="button"
+            className="a1-mesa__lugar"
+            disabled={!elegido || llena}
+            onClick={() => progreso.ir('cultivo', { cultivando: seleccionada.id })}
+          >
+            <PlacaVidrio tamano={230} etiqueta="Placa vacía" />
+            <span className="a1-mesa__sembrar">
+              {llena ? 'La mesa está llena' : elegido ? 'Cultivar acá' : 'Primero, una muestra'}
+              {elegido && !llena && <small>{elegido.nombre}</small>}
+            </span>
+          </button>
+
+          <div className="a1-mesa__hechas">
             {cultivos.length ? (
-              <ul>
-                {cultivos.map((c, i) => {
+              <ul aria-label="Tus placas" className={cultivos.length > 4 ? 'a1-mesa__placas a1-mesa__placas--muchas' : 'a1-mesa__placas'}>
+                {cultivos.map((c) => {
                   const a = ambientePorId(c.ambiente);
                   return (
-                    <li key={c.id} className="anim-crecer" style={{ animationDelay: `${0.2 + i * 0.08}s` }}>
-                      <Placa placa={c} tamano={92} etiqueta={`Placa de ${a?.nombre}, ${temperaturaPorId(c.temp).nombre}`} />
-                      <span className="a1-mesa__placa-nombre">
-                        <i style={{ background: a?.color }} aria-hidden="true" />
-                        {temperaturaPorId(c.temp).nombre}
-                        {c.contaminada && <em> · contaminada</em>}
-                      </span>
+                    <li key={c.id}>
+                      <Placa placa={c} tamano={100} etiqueta={`Placa de ${a?.nombre}, ${temperaturaPorId(c.temp).nombre}${c.contaminada ? ', contaminada' : ''}`} />
+                      <span>{a?.nombre}</span>
                     </li>
                   );
                 })}
               </ul>
             ) : (
-              <p className="a1-mesa__vacio">Todavía no hay placas. Cultivá una muestra para ver qué crece.</p>
+              <Mechero alto={190} />
             )}
-          </div>
-          <div className="a1-mesa__mechero" aria-hidden="true">
-            <Mechero alto={120} />
           </div>
         </div>
 
-        <nav className="a1-mesa__acciones" aria-label="Qué querés hacer">
-          <Accion icono="muestra" titulo="Tomar otra muestra" detalle="Volver de expedición" onClick={() => progreso.ir('paisaje')} />
-          <Accion
-            icono="cultivar"
-            tipo="a1-accion--experimentar"
-            titulo="Cultivar en placa"
-            detalle={
-              !muestras.length
-                ? 'Primero tomá una muestra'
-                : cultivos.length >= 8
-                  ? 'La mesa está llena de placas'
-                  : seleccionada && cultivada(seleccionada)
-                    ? `Otra placa de ${ambientePorId(seleccionada.ambiente)?.nombre}`
-                    : `La muestra de ${ambientePorId(seleccionada?.ambiente)?.nombre || '…'}`
-            }
-            disabled={!seleccionada || cultivos.length >= 8}
-            onClick={() => progreso.ir('cultivo', { cultivando: seleccionada.id })}
-          />
-          <Accion icono="comparar" titulo="Comparar placas" detalle={cultivos.length < 2 ? 'Necesitás 2 placas' : `${cultivos.length} placas para elegir`} disabled={cultivos.length < 2} onClick={() => progreso.ir('comparar')} />
-          <Accion
-            icono="antibioticos"
-            titulo="Probar antibióticos"
-            detalle={limpias.length ? '¿Qué bacterias resisten?' : 'Necesitás una placa sin contaminar'}
-            disabled={!limpias.length}
-            onClick={() => progreso.ir('antibioticos')}
-          />
+        <nav className="a1-mesa__frente" aria-label="Qué hacer con tus placas">
+          {cultivos.length >= 2 && <Accion icono="comparar" titulo="Comparar placas" onClick={() => progreso.ir('comparar')} />}
+          {limpias.length > 0 && <Accion icono="antibioticos" titulo="Probar antibióticos" onClick={() => progreso.ir('antibioticos')} />}
         </nav>
       </div>
 

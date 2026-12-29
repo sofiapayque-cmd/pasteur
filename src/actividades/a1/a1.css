@@ -170,12 +170,14 @@
   padding: 0;
   cursor: grab;
   touch-action: none;
-  transition: transform 0.35s var(--ease-organico), filter 0.2s;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: transform 0.2s ease, filter 0.2s;
   color: inherit;
   font: inherit;
 }
 .a1-arrastrable:hover:not(:disabled) {
-  transform: translateY(-4px) rotate(-2deg);
+  transform: translateY(-3px);
 }
 .a1-arrastrable--movil {
   z-index: 30;
@@ -184,13 +186,7 @@
   filter: drop-shadow(0 18px 18px rgba(47, 74, 133, 0.25));
 }
 .a1-arrastrable--elegido {
-  filter: drop-shadow(0 0 0 transparent);
-  animation: a1-elegido 1.4s ease-in-out infinite;
-}
-@keyframes a1-elegido {
-  50% {
-    transform: translateY(-6px);
-  }
+  transform: translateY(-3px);
 }
 .a1-arrastrable:disabled {
   cursor: default;
@@ -199,13 +195,9 @@
   outline: 4px dashed var(--filamento) !important;
   outline-offset: 6px;
 }
+/* El lugar que espera se marca con un borde quieto: nada se mueve ni gira */
 .a1-destino--espera {
-  animation: a1-latido 1.6s ease-in-out infinite;
-}
-@keyframes a1-latido {
-  50% {
-    transform: scale(1.03);
-  }
+  box-shadow: 0 0 0 5px var(--clorofila);
 }
 
 /* =========================================================
@@ -532,7 +524,6 @@
 }
 .a1-zona--espera {
   box-shadow: 0 0 0 5px var(--clorofila), var(--halo);
-  animation: a1-latido 1.6s ease-in-out infinite;
 }
 .a1-primerplano {
   position: absolute;
@@ -579,7 +570,9 @@
 }
 .a1-tubo-boton--espera {
   box-shadow: 0 0 0 5px var(--clorofila), var(--halo-cerca);
-  animation: a1-latido 1.6s ease-in-out infinite;
+}
+.a1-tubo-svg {
+  overflow: visible;
 }
 .a1-tubo__tapa {
   transition: transform 0.7s var(--ease-organico);
@@ -616,28 +609,60 @@
 /* =========================================================
    4 · MESA
    ========================================================= */
-.a1-mesa__cuerpo {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: 28px;
-  align-items: start;
+.a1-mesa__mueble {
+  max-width: 1240px;
+  margin: 0 auto;
 }
-.a1-mesa__superficie {
+/* la tapa de la mesa */
+.a1-mesa__tablero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 28px;
+  min-height: 390px;
+  padding: 26px 34px;
+  border-radius: 28px 28px 0 0;
+  background:
+    repeating-linear-gradient(180deg, rgba(140, 96, 44, 0.09) 0 2px, transparent 2px 78px),
+    linear-gradient(180deg, #f6e4c3, #ecd0a0);
+}
+/* el frente, con las patas a los costados */
+.a1-mesa__frente {
   position: relative;
   display: flex;
-  flex-direction: column;
-  gap: 18px;
-  padding: 22px 26px 26px;
-  border-radius: var(--radius-lg);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.6)),
-    repeating-linear-gradient(90deg, rgba(47, 74, 133, 0.035) 0 1px, transparent 1px 32px),
-    repeating-linear-gradient(0deg, rgba(47, 74, 133, 0.035) 0 1px, transparent 1px 32px);
-  box-shadow: var(--halo);
-  min-height: 420px;
+  justify-content: center;
+  gap: 16px;
+  min-height: 34px;
+  padding: 12px 70px;
+  background: #cfa56c;
+  border-top: 5px solid #dfba85;
+  border-radius: 0 0 10px 10px;
+  margin-bottom: 40px;
 }
-.a1-mesa__estante,
-.a1-mesa__placas {
+.a1-mesa__frente::before,
+.a1-mesa__frente::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  width: 34px;
+  height: 40px;
+  background: #b98d55;
+}
+.a1-mesa__frente::before {
+  left: 34px;
+}
+.a1-mesa__frente::after {
+  right: 34px;
+}
+
+/* tubos en su gradilla */
+.a1-mesa__muestras {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.a1-mesa__gradillas {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -645,188 +670,168 @@
 .a1-gradilla {
   position: relative;
   display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  padding: 0 22px 4px;
-  min-height: 200px;
+  justify-content: center;
+  min-width: 220px;
+  min-height: 150px;
+  padding: 0 12px;
 }
-/* barra de la gradilla: los tubos pasan "a través" (detrás de la etiqueta) */
-.a1-gradilla__barra {
+.a1-gradilla::after {
+  content: '';
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 96px;
-  height: 16px;
-  border-radius: 6px;
-  background: linear-gradient(180deg, #c3d1f5, #93aeeb);
-  z-index: 2;
+  bottom: 42px;
+  height: 46px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #a9bff0, #8aa5e2);
+  box-shadow: 0 8px 12px -6px rgba(96, 62, 20, 0.45);
   pointer-events: none;
-  opacity: 0.92;
-}
-.a1-gradilla__barra::before,
-.a1-gradilla__barra::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  width: 10px;
-  height: 92px;
-  border-radius: 0 0 4px 4px;
-  background: #b9c8f5;
-}
-.a1-gradilla__barra::before {
-  left: 6px;
-}
-.a1-gradilla__barra::after {
-  right: 6px;
 }
 .a1-gradilla__tubo {
-  position: relative;
-  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  width: 104px;
-  padding: 8px 4px 6px;
+  width: 88px;
+  padding: 0;
   border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
+  background: none;
+  color: var(--tinta);
+  font: inherit;
   cursor: pointer;
-  transition: transform 0.4s var(--ease-organico), background 0.2s;
 }
-.a1-gradilla__tubo:hover {
-  transform: translateY(-6px);
+.a1-gradilla__tubo .a1-tubo-svg {
+  transition: transform 0.2s ease;
 }
-.a1-gradilla__tubo--sel {
-  background: rgba(227, 238, 160, 0.75);
-  transform: translateY(-10px);
+.a1-gradilla__tubo--sel .a1-tubo-svg {
+  transform: translateY(-14px);
 }
 .a1-gradilla__nombre {
-  font-size: 13px;
+  display: grid;
+  place-items: center;
+  height: 36px;
+  margin-top: 6px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.a1-gradilla__tubo--sel .a1-gradilla__nombre {
+  background: var(--clorofila);
+}
+.a1-mesa__gradillas--dos .a1-tubo-svg {
+  height: 92px;
+  width: 36px;
+}
+.a1-mesa__gradillas--dos .a1-gradilla__tubo--sel .a1-tubo-svg {
+  transform: translateY(-8px);
+}
+.a1-mesa__gradillas--dos .a1-gradilla {
+  min-height: 0;
+  padding-top: 12px;
+}
+.a1-mesa__gradillas--dos .a1-gradilla::after {
+  height: 28px;
+}
+
+/* el lugar del experimento: una placa grande en el medio */
+.a1-mesa__lugar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-self: center;
+  gap: 14px;
+  padding: 20px 26px;
+  border: 0;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 14px 22px -10px rgba(96, 62, 20, 0.45);
+  color: var(--tinta);
+  font: inherit;
+  cursor: pointer;
+}
+.a1-mesa__sembrar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 210px;
+  padding: 9px 22px;
+  border-radius: var(--radius-pill);
+  background: var(--clorofila);
+  font-size: 19px;
   font-weight: 600;
   line-height: 1.2;
-  text-align: center;
-  background: #fff;
-  border-radius: 8px;
-  padding: 2px 6px;
 }
-.a1-gradilla__estado {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--tinta-suave);
+.a1-mesa__sembrar small {
+  font-size: 14px;
+  font-weight: 400;
 }
-.a1-gradilla__estado.hecho {
-  color: #5c6b1e;
+.a1-mesa__lugar:disabled {
+  cursor: default;
 }
-.a1-gradilla__vacio {
-  position: relative;
-  z-index: 1;
-  width: 104px;
-  height: 120px;
-  margin-bottom: 58px;
-  background: radial-gradient(ellipse 22px 6px at 50% 18px, rgba(47, 74, 133, 0.22) 0 98%, transparent 100%);
+.a1-mesa__lugar:disabled .a1-mesa__sembrar {
+  background: var(--vidrio);
 }
-.a1-mesa__placas ul {
+
+/* las placas que ya crecieron */
+.a1-mesa__hechas {
+  display: flex;
+  justify-content: center;
+}
+.a1-mesa__placas {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 14px 20px;
+}
+.a1-mesa__placas:has(li:only-child) {
+  grid-template-columns: auto;
 }
 .a1-mesa__placas li {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
+  max-width: 120px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
 }
-.a1-mesa__placa-nombre {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
+.a1-mesa__placas--muchas {
+  grid-template-columns: repeat(3, auto);
+  gap: 10px 14px;
 }
-.a1-mesa__placa-nombre i {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-.a1-mesa__placa-nombre em {
-  color: #b84a3c;
-  font-style: normal;
-}
-.a1-mesa__vacio {
-  padding: 18px 22px;
-  border-radius: var(--radius-md);
-  border: 2px dashed rgba(47, 74, 133, 0.2);
-  color: var(--tinta-suave);
-  font-size: 16px;
-  max-width: 460px;
-}
-.a1-mesa__mechero {
-  position: absolute;
-  right: 30px;
-  top: 22px;
-  opacity: 0.9;
-}
-.a1-mesa__acciones {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.a1-mesa__placas--muchas .a1-placa {
+  width: 82px;
+  height: 82px;
 }
 .a1-accion {
   display: flex;
   align-items: center;
-  gap: 14px;
-  min-height: 64px;
-  padding: 6px 18px 6px 8px;
+  gap: 10px;
+  min-height: 56px;
+  padding: 4px 22px 4px 8px;
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: #fff;
-  box-shadow: var(--halo-cerca);
   color: var(--tinta);
-  text-align: left;
   font: inherit;
-  cursor: pointer;
-  transition: transform 0.4s var(--ease-organico), box-shadow 0.2s;
-}
-.a1-accion:hover:not(:disabled) {
-  transform: translateX(-4px) scale(1.02);
-}
-.a1-accion:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-.a1-accion__icono {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  background: var(--agar);
-}
-.a1-accion__textos {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.a1-accion__textos b {
   font-size: 18px;
-  font-weight: 600;
+  cursor: pointer;
 }
-.a1-accion__textos small {
-  font-size: 14px;
-  color: var(--tinta-suave);
-}
-.a1-accion--experimentar:not(:disabled) {
+.a1-accion:hover {
   background: var(--clorofila);
 }
-.a1-accion--experimentar .a1-accion__icono {
-  background: #fff;
+.a1-accion b {
+  font-weight: 600;
 }
+.a1-accion__icono {
+  display: grid;
+}
+
 /* =========================================================
    5 · CULTIVO
    ========================================================= */
@@ -958,6 +963,11 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 18px;
+}
+.a1-hipotesis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 .a1-reloj__aguja {
   transform-box: view-box;
@@ -1319,9 +1329,9 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  flex-wrap: wrap;
   width: 100%;
-  padding: 6px 12px 6px 8px;
+  min-height: 70px;
+  padding: 8px 14px 8px 10px;
   border-radius: var(--radius-pill);
   background: #fff;
   box-shadow: var(--halo-cerca);
@@ -1330,10 +1340,20 @@
   background: rgba(255, 255, 255, 0.55);
   box-shadow: none;
 }
+.a1-dispensador__fila .btn {
+  margin-left: auto;
+}
 .a1-dispensador__disco {
+  flex: none;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
 }
+.a1-dispensador__disco svg {
+  display: block;
+}
 .a1-dispensador__disco.a1-arrastrable--elegido {
+  transform: none;
   box-shadow: 0 0 0 4px var(--clorofila);
 }
 .a1-dispensador__nombre {
@@ -1789,8 +1809,17 @@
 }
 
 /* ---------- Pantallas angostas (tablets) ---------- */
+/* Mesa en vertical: la placa primero, los tubos y las placas hechas abajo */
+@media (max-width: 899px) {
+  .a1-mesa__tablero {
+    grid-template-columns: 1fr;
+    padding: 20px 16px;
+  }
+  .a1-mesa__placas {
+    grid-template-columns: repeat(4, auto);
+  }
+}
 @media (max-width: 1100px) {
-  .a1-mesa__cuerpo,
   .a1-comparar__cuerpo {
     grid-template-columns: 1fr;
   }
@@ -1835,14 +1864,6 @@
   }
 }
 
-.a1-gradilla__tubo .a1-tubo-svg {
-  position: relative;
-}
-.a1-gradilla__nombre,
-.a1-gradilla__estado {
-  position: relative;
-  z-index: 3;
-}
 .a1-btn-fin {
   min-height: 56px;
 }
@@ -2044,7 +2065,7 @@
   border-radius: 50%;
   border: 2.5px dashed rgba(255, 255, 255, 0.95);
   filter: drop-shadow(0 0 2px rgba(34, 35, 42, 0.7));
-  animation: a1-latido 2.4s ease-in-out infinite;
+  animation: a1-aro 2.4s ease-in-out infinite;
 }
 .a1-descenso__punto--visto .a1-descenso__aro {
   animation: none;
@@ -2054,9 +2075,9 @@
   border-color: var(--clorofila);
   background: rgba(227, 238, 160, 0.25);
 }
-@keyframes a1-latido {
+@keyframes a1-aro {
   50% {
-    transform: scale(1.08) rotate(20deg);
+    transform: scale(1.08);
   }
 }
 .a1-descenso__nombre {
@@ -2628,17 +2649,6 @@
     flex-direction: column;
   }
 
-  /* Mesa */
-  .a1-mesa__cuerpo {
-    grid-template-columns: minmax(0, 1fr) 300px;
-    gap: 18px;
-  }
-  .a1-mesa__superficie {
-    min-height: 0;
-    gap: 8px;
-    padding: 12px 20px 12px;
-  }
-
   /* Comparar */
   .a1-comparar__cuerpo {
     grid-template-columns: auto auto minmax(260px, 1fr);
@@ -2703,5 +2713,66 @@
   }
   .a1-lectura__tabla li {
     padding: 4px 14px 4px 6px;
+  }
+}
+
+/* Mesa compacta: también en notebooks, para que Umi no tape los botones */
+@media (min-width: 900px) and (max-height: 860px) {
+  .a1-mesa__tablero {
+    min-height: 0;
+    gap: 18px;
+    padding: 16px 20px;
+  }
+  .a1-mesa__lugar {
+    gap: 10px;
+    padding: 14px 20px;
+  }
+  .a1-mesa__lugar .a1-placa {
+    width: 180px;
+    height: 180px;
+  }
+  .a1-gradilla__tubo {
+    width: 78px;
+  }
+  .a1-mesa__frente {
+    padding-block: 6px;
+    margin-bottom: 6px;
+  }
+  .a1-mesa__frente::before,
+  .a1-mesa__frente::after {
+    height: 6px;
+  }
+  .a1-accion {
+    min-height: 48px;
+  }
+  .a1-mesa__placas .a1-placa {
+    width: 84px;
+    height: 84px;
+  }
+  .a1-mesa__placas--muchas {
+    grid-template-columns: repeat(4, 74px);
+    gap: 12px 4px;
+  }
+  .a1-mesa__placas--muchas .a1-placa {
+    width: 66px;
+    height: 66px;
+  }
+  .a1-mesa__gradillas--dos {
+    gap: 2px;
+  }
+  .a1-mesa__gradillas--dos .a1-tubo-svg {
+    height: 74px;
+    width: 29px;
+  }
+  .a1-mesa__gradillas--dos .a1-gradilla::after {
+    height: 22px;
+  }
+  .a1-mesa__muestras {
+    gap: 8px;
+  }
+}
+@media (min-width: 900px) and (max-width: 1500px) and (min-height: 741px) and (max-height: 860px) {
+  .a1-mesa__frente {
+    justify-content: flex-start;
   }
 }

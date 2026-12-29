@@ -38,7 +38,7 @@ export const PREGUNTAS = [
 /*
   Datos de alumnos de prueba. Misma forma que guarda la actividad:
   - muestras:  [{ id, ambiente, semilla }]
-  - cultivos:  [{ id, muestra, ambiente, temp, semilla, contaminada, colonias, tipos, trazo }]
+  - cultivos:  [{ id, muestra, ambiente, temp, semilla, contaminada, colonias, tipos, trazo, hipotesis }]
   - comparaciones: [{ a, b, mas, obs }]
   - antibioticos: [{ placa, ambiente, prediccion, discos: [{ id, x, y }], resultados: [{ id, halo, resistentes }], masResistido }]
 */
